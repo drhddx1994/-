@@ -1,0 +1,22 @@
+{
+  "name": "lan-file-transfer",
+  "version": "1.0.0",
+  "description": "局域网文件传输网页应用",
+  "main": "srv.js",
+  "scripts": {
+    "start": "node srv.js",
+    "dev": "nodemon srv.js"
+  },
+  "keywords": [
+    "lan",
+    "file",
+    "transfer"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.1.0",
+    "multer": "^2.0.2",
+    "socket.io": "^4.8.1"
+  }
+}

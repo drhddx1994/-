@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>字符串测试工具</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        // 检查用户主题偏好
+        const isDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#8B5CF6',
+                        warning: '#F59E0B',
+                        danger: '#EF4444',
+                        dark: {
+                            bg: '#1E293B',
+                            card: '#334155',
+                            text: '#F8FAFC'
+                        },
+                        light: {
+                            bg: '#F8FAFC',
+                            card: '#FFFFFF',
+                            text: '#1E293B'
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                        'card-hover': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+            .transition-theme {
+                transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+            }
+            .strength-weak {
+                @apply bg-danger;
+            }
+            .strength-medium {
+                @apply bg-warning;
+            }
+            .strength-strong {
+                @apply bg-secondary;
+            }
+            .strength-excellent {
+                @apply bg-accent;
+            }
+            .progress-bar {
+                height: 8px;
+                border-radius: 4px;
+                transition: width 0.5s ease-in-out;
+            }
+        }
+    </style>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        .stat-item {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-light-bg text-light-text min-h-screen font-inter transition-theme" id="appBody">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <header class="text-center mb-8 animate-fadeIn">
+            <div class="flex justify-start mb-6">
+                <a href="home.html" class="inline-flex items-center text-primary hover:text-primary/80 transition">
+                    <i class="fa fa-arrow-left mr-2"></i> 返回首页
+                </a>
+            </div>
+            <h1 class="text-[clamp(2rem,5vw,3rem)] font-bold mb-2">字符串测试工具</h1>
+            <p class="text-gray-600 dark:text-gray-300 text-lg">分析字符串强度、安全性和随机性</p>
+        </header>
+
+        <main class="bg-light-card rounded-2xl p-6 shadow-card transition-all duration-300 mb-8 transition-theme animate-fadeIn">
+            <div class="mb-8">
+                <label for="testString" class="block text-gray-700 dark:text-gray-200 font-medium mb-3">输入要测试的字符串</label>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <textarea id="testString" rows="4" placeholder="输入要测试的字符串...
+可以输入多个字符串，每行一个" class="flex-grow px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary transition"></textarea>
+                </div>
+                <div class="flex justify-between mt-4"><button id="clearBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 px-6 rounded-xl font-semibold transition flex items-center"><i class="fa fa-eraser mr-2"></i> 清空</button>
+                    <button id="analyzeBtn" class="bg-primary hover:bg-primary/90 text-white py-3 px-6 rounded-xl font-semibold transition flex items-center">
+                        <i class="fa fa-bar-chart mr-2"></i> 开始分析
+                    </button>
+                </div>
+            </div>
+
+            <div id="results" class="hidden animate-fadeIn"><div class="mb-4 p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm"><i class="fa fa-info-circle mr-2"></i> 分析结果基于密码学安全标准，仅供参考。实际使用中请结合具体安全需求。</div>
+                <!-- 强度分析结果 -->
+                <div class="mb-8 p-6 bg-gray-50 dark:bg-gray-800 rounded-xl transition-theme">
+                    <h2 class="text-xl font-bold mb-4 flex items-center">
+                        <i class="fa fa-shield text-primary mr-2"></i> 密码强度分析
+                    </h2>
+                    <div class="mb-4">
+                        <div class="flex justify-between mb-1">
+                            <span class="font-medium">总体评分</span>
+                            <span id="strengthScore" class="font-bold">--</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3 mb-2">
+                            <div id="strengthBar" class="strength-weak progress-bar w-0"></div>
+                        </div>
+                        <p id="strengthDescription" class="text-sm text-gray-600">请输入字符串进行分析</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                        <div class="stat-item bg-white dark:bg-gray-700 p-4 rounded-lg shadow-sm transition-theme">
+                            <h3 class="text-sm text-gray-500 dark:text-gray-400 mb-1">长度</h3>
+                            <p id="lengthValue" class="text-2xl font-bold">--</p>
+                        </div>
+                        <div class="stat-item bg-white p-4 rounded-lg shadow-sm transition-theme">
+                            <h3 class="text-sm text-gray-500 mb-1">熵值</h3>
+                            <p id="entropyValue" class="text-2xl font-bold">--</p>
+                        </div>
+                        <div class="stat-item bg-white p-4 rounded-lg shadow-sm transition-theme">
+                            <h3 class="text-sm text-gray-500 mb-1">字符类型</h3>
+                            <p id="charTypesValue" class="text-2xl font-bold">--</p>
+                        </div>
+                        <div class="stat-item bg-white p-4 rounded-lg shadow-sm transition-theme">
+                            <h3 class="text-sm text-gray-500 mb-1">随机性评分</h3>
+                            <p id="randomnessValue" class="text-2xl font-bold">--</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 字符分布 -->
+                <div class="mb-8 p-6 bg-gray-50 rounded-xl transition-theme">
+                    <h2 class="text-xl font-bold mb-4 flex items-center">
+                        <i class="fa fa-pie-chart text-primary mr-2"></i> 字符分布
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-lg font-medium mb-3">字符类型分布</h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span>小写字母</span>
+                                        <span id="lowercasePercent">0%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5"></div>
+                                        <div id="lowercaseBar" class="bg-blue-500 progress-bar w-0"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span>大写字母</span>
+                                        <span id="uppercasePercent">0%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                        <div id="uppercaseBar" class="bg-indigo-500 progress-bar w-0"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span>数字</span>
+                                        <span id="numbersPercent">0%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                        <div id="numbersBar" class="bg-green-500 progress-bar w-0"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span>符号</span>
+                                        <span id="symbolsPercent">0%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                        <div id="symbolsBar" class="bg-purple-500 progress-bar w-0"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-medium mb-3">字符频率分析</h3>
+                            <div id="frequencyAnalysis" class="text-sm space-y-2 max-h-40 overflow-y-auto pr-2">
+                                <p class="text-gray-500 italic">分析结果将显示在这里...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 安全检查 -->
+                <div class="mb-8 p-6 bg-gray-50 rounded-xl transition-theme">
+                    <h2 class="text-xl font-bold mb-4 flex items-center">
+                        <i class="fa fa-exclamation-triangle text-warning mr-2"></i> 安全检查
+                    </h2>
+                    <div id="securityChecks" class="space-y-3">
+                        <div class="flex items-start">
+                            <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center mt-0.5 mr-3 flex-shrink-0"></div>
+                            <p class="text-gray-500">等待分析...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 改进建议 -->
+                <div class="p-6 bg-gray-50 rounded-xl transition-theme">
+                    <h2 class="text-xl font-bold mb-4 flex items-center">
+                        <i class="fa fa-lightbulb-o text-yellow-500 mr-2"></i> 改进建议
+                    </h2>
+                    <ul id="recommendations" class="list-disc pl-5 space-y-2 text-gray-600">
+                        <li class="text-gray-500 italic">分析完成后将显示建议...</li>
+                    </ul>
+                </div>
+            </div>
+        </main><script>// 主题切换功能初始化const themeToggle = document.createElement('button');themeToggle.id = 'themeToggle';themeToggle.className = 'fixed bottom-6 right-6 w-12 h-12 rounded-full bg-primary text-white shadow-lg flex items-center justify-center z-50 transition-all hover:scale-110';themeToggle.innerHTML = '<i class="fa fa-moon-o"></i>';document.body.appendChild(themeToggle);if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {document.documentElement.classList.add('dark');document.getElementById('appBody').classList.remove('bg-light-bg', 'text-light-text');document.getElementById('appBody').classList.add('bg-dark-bg', 'text-dark-text');document.querySelectorAll('.bg-light-card').forEach(el => {el.classList.remove('bg-light-card');el.classList.add('bg-dark-card');});themeToggle.innerHTML = '<i class="fa fa-sun-o"></i>';}themeToggle.addEventListener('click', () => {if (document.documentElement.classList.contains('dark')) {document.documentElement.classList.remove('dark');document.getElementById('appBody').classList.remove('bg-dark-bg', 'text-dark-text');document.getElementById('appBody').classList.add('bg-light-bg', 'text-light-text');document.querySelectorAll('.bg-dark-card').forEach(el => {el.classList.remove('bg-dark-card');el.classList.add('bg-light-card');});themeToggle.innerHTML = '<i class="fa fa-moon-o"></i>';localStorage.setItem('theme', 'light');} else {document.documentElement.classList.add('dark');document.getElementById('appBody').classList.remove('bg-light-bg', 'text-light-text');document.getElementById('appBody').classList.add('bg-dark-bg', 'text-dark-text');document.querySelectorAll('.bg-light-card').forEach(el => {el.classList.remove('bg-light-card');el.classList.add('bg-dark-card');});themeToggle.innerHTML = '<i class="fa fa-sun-o"></i>';localStorage.setItem('theme', 'dark');}});document.getElementById('clearBtn').addEventListener('click', () => {document.getElementById('testString').value = '';document.getElementById('results').classList.add('hidden');});</script>
+    </div>
+
+    <!-- 主题切换按钮 -->
+    <button id="themeToggle" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-primary text-white shadow-lg flex items-center justify-center z-50 transition-all hover:scale-110">
+        <i class="fa fa-moon-o"></i>
+    </button>
+
+    <script>
+        // 主题切换功能
+        const themeToggle = document.getElementById('themeToggle');
+        const appBody = document.getElementById('appBody');
+
+        // 检查本地存储的主题偏好
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && isDarkMode)) {
+            document.documentElement.classList.add('dark');
+            appBody.classList.remove('bg-light-bg', 'text-light-text');
+            appBody.classList.add('bg-dark-bg', 'text-dark-text');
+            document.querySelectorAll('.bg-light-card').forEach(el => {
+                el.classList.remove('bg-light-card');
+                el.classList.add('bg-dark-card');
+            });
+            themeToggle.innerHTML = '<i class="fa fa-sun-o"></i>';
+        }
+
+        // 主题切换事件
+        themeToggle.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                // 切换到浅色模式
+                document.documentElement.classList.remove('dark');
+                appBody.classList.remove('bg-dark-bg', 'text-dark-text');
+                appBody.classList.add('bg-light-bg', 'text-light-text');
+                document.querySelectorAll('.bg-dark-card').forEach(el => {
+                    el.classList.remove('bg-dark-card');
+                    el.classList.add('bg-light-card');
+                });
+                themeToggle.innerHTML = '<i class="fa fa-moon-o"></i>';
+                localStorage.setItem('theme', 'light');
+            } else {
+                // 切换到深色模式
+                document.documentElement.classList.add('dark');
+                appBody.classList.remove('bg-light-bg', 'text-light-text');
+                appBody.classList.add('bg-dark-bg', 'text-dark-text');
+                document.querySelectorAll('.bg-light-card').forEach(el => {
+                    el.classList.remove('bg-light-card');
+                    el.classList.add('bg-dark-card');
+                });
+                themeToggle.innerHTML = '<i class="fa fa-sun-o"></i>';
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // 分析按钮事件
+        document.getElementById('analyzeBtn').addEventListener('click', analyzeString);
+
+        // 按Enter键分析（带Ctrl/Cmd）
+        document.getElementById('testString').addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                analyzeString();
+            }
+        });
+
+        // 分析字符串的主要函数
+        function analyzeString() {
+            const input = document.getElementById('testString').value.trim();
+            if (!input) {
+                alert('请输入要测试的字符串');
+                return;
+            }
+
+            // 显示结果区域
+            document.getElementById('results').classList.remove('hidden');
+
+            // 分割多行输入
+            const strings = input.split('\n').filter(s => s.trim() !== '');
+            const resultsContainer = document.getElementById('results');
+
+            // 如果有多个字符串，清空之前的结果
+            if (strings.length > 1) {
+                // 这里可以添加多字符串处理逻辑
+                // 目前我们只处理第一个字符串
+                alert('当前版本仅支持单字符串分析，将分析第一个字符串');
+            }
+
+            const str = strings[0];
+            const analysis = performAnalysis(str);
+            displayResults(analysis);
+        }
+
+        // 执行字符串分析
+        function performAnalysis(str) {
+            // 基本统计
+            const length = str.length;
+            const hasLowercase = /[a-z]/.test(str);
+            const hasUppercase = /[A-Z]/.test(str);
+            const hasNumbers = /[0-9]/.test(str);
+            const hasSymbols = /[^a-zA-Z0-9]/.test(str);
+            const charTypes = [hasLowercase, hasUppercase, hasNumbers, hasSymbols].filter(Boolean).length;
+
+            // 字符类型计数
+            const lowercaseCount = (str.match(/[a-z]/g) || []).length;
+            const uppercaseCount = (str.match(/[A-Z]/g) || []).length;
+            const numbersCount = (str.match(/[0-9]/g) || []).length;
+            const symbolsCount = str.length - lowercaseCount - uppercaseCount - numbersCount;
+
+            // 计算百分比
+            const lowercasePercent = length > 0 ? (lowercaseCount / length) * 100 : 0;
+            const uppercasePercent = length > 0 ? (uppercaseCount / length) * 100 : 0;
+            const numbersPercent = length > 0 ? (numbersCount / length) * 100 : 0;
+            const symbolsPercent = length > 0 ? (symbolsCount / length) * 100 : 0;
+
+            // 字符频率分析
+            const frequency = {};
+            for (const char of str) {
+                frequency[char] = (frequency[char] || 0) + 1;
+            }
+            const sortedFrequency = Object.entries(frequency)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+
+            // 密码强度评分 (0-100)
+            let strengthScore = 0;
+
+            // 长度评分 (0-30)
+            if (length >= 16) strengthScore += 30;
+            else if (length >= 12) strengthScore += 20;
+            else if (length >= 8) strengthScore += 10;
+            else if (length >= 4) strengthScore += 5;
+
+            // 字符类型评分 (0-30)
+            strengthScore += charTypes * 7.5;
+
+            // 熵值计算
+            const uniqueChars = new Set(str).size;
+            const entropy = length > 0 ? Math.log2(Math.pow(uniqueChars, length)) : 0;
+
+            // 随机性评分 (0-20)
+            const randomnessScore = Math.min(20, Math.max(0, entropy / 5));
+            strengthScore += randomnessScore;
+
+            // 常见密码检查 (0-20)
+            const commonPasswords = ['password', '123456', 'qwerty', 'abc123', '123456789', 'password1', '12345678', '12345', 'iloveyou', '111111'];
+            const isCommon = commonPasswords.some(pwd => str.toLowerCase().includes(pwd));
+            const hasSequential = /(0123|1234|2345|3456|4567|5678|6789|7890|abcde|bcdef|cdefg|defgh|efghi|fghij|ghijk|hijkl|ijklm|jklmn|klmno|lmnop|mnopq|nopqr|opqrs|pqrst|qrstu|rstuv|stuvw|tuvwx|uvwxy|vwxyz)/i.test(str);
+            const hasRepeating = /(.)\1{2,}/.test(str);
+
+            let commonScore = 20;
+            if (isCommon) commonScore -= 10;
+            if (hasSequential) commonScore -= 5;
+            if (hasRepeating) commonScore -= 5;
+            strengthScore += commonScore;
+
+            // 安全检查
+            const securityChecks = [
+                { id: 'common', passed: !isCommon, text: '不包含常见密码片段', severity: 'high' },
+                { id: 'sequential', passed: !hasSequential, text: '不包含连续字符序列', severity: 'medium' },
+                { id: 'repeating', passed: !hasRepeating, text: '不包含重复字符模式', severity: 'medium' },
+                { id: 'length', passed: length >= 12, text: '长度至少为12个字符', severity: 'high' },
+                { id: 'diversity', passed: charTypes >= 3, text: '包含至少3种不同字符类型', severity: 'high' }
+            ];
+
+            // 改进建议
+            const recommendations = [];
+            if (length < 12) recommendations.push(`增加长度至至少12个字符`);
+            if (charTypes < 3) recommendations.push(`增加字符类型多样性（当前使用了${charTypes}种）`);
+            if (isCommon) recommendations.push(`避免使用常见密码或密码片段`);
+            if (hasSequential) recommendations.push(`避免使用连续字符序列（如1234或abcd）`);
+            if (hasRepeating) recommendations.push(`避免使用重复字符模式（如aaa或111）`);
+            if (symbolsCount === 0) recommendations.push(`添加特殊符号以提高安全性`);
+
+            // 如果没有具体建议，添加通用建议
+            if (recommendations.length === 0) {
+                recommendations.push('您的字符串安全性良好！考虑定期更换以保持安全。');
+            }
+
+            return {
+                strengthScore: Math.min(100, strengthScore),
+                length,
+                charTypes,
+                entropy,
+                randomnessScore: Math.min(10, Math.round(entropy / 3)), // 0-10分
+                characterTypes: {
+                    lowercase: { count: lowercaseCount, percent: lowercasePercent },
+                    uppercase: { count: uppercaseCount, percent: uppercasePercent },
+                    numbers: { count: numbersCount, percent: numbersPercent },
+                    symbols: { count: symbolsCount, percent: symbolsPercent }
+                },
+                frequency: sortedFrequency,
+                securityChecks,
+                recommendations
+            };
+        }
+
+        // 显示分析结果
+        function displayResults(analysis) {
+            // 更新强度评分
+            document.getElementById('strengthScore').textContent = `${analysis.strengthScore}/100`;
+            document.getElementById('lengthValue').textContent = analysis.length;
+            document.getElementById('entropyValue').textContent = analysis.entropy.toFixed(2);
+            document.getElementById('charTypesValue').textContent = analysis.charTypes;
+            document.getElementById('randomnessValue').textContent = analysis.randomnessScore;
+
+            // 设置强度条颜色和宽度
+            const strengthBar = document.getElementById('strengthBar');
+            strengthBar.style.width = `${analysis.strengthScore}%`;
+            strengthBar.className = 'progress-bar ';
+            if (analysis.strengthScore < 30) {
+                strengthBar.classList.add('strength-weak');
+                document.getElementById('strengthDescription').textContent = '非常弱 - 极易被破解';
+            } else if (analysis.strengthScore < 60) {
+                strengthBar.classList.add('strength-medium');
+                document.getElementById('strengthDescription').textContent = '中等 - 可以被专业工具破解';
+            } else if (analysis.strengthScore < 85) {
+                strengthBar.classList.add('strength-strong');
+                document.getElementById('strengthDescription').textContent = '强 - 安全性良好';
+            } else {
+                strengthBar.classList.add('strength-excellent');
+                document.getElementById('strengthDescription').textContent = '极佳 - 极难被破解';
+            }
+
+            // 更新字符类型分布
+            updateDistributionBar('lowercaseBar', 'lowercasePercent', analysis.characterTypes.lowercase.percent);
+            updateDistributionBar('uppercaseBar', 'uppercasePercent', analysis.characterTypes.uppercase.percent);
+            updateDistributionBar('numbersBar', 'numbersPercent', analysis.characterTypes.numbers.percent);
+            updateDistributionBar('symbolsBar', 'symbolsPercent', analysis.characterTypes.symbols.percent);
+
+            // 更新频率分析
+            const frequencyContainer = document.getElementById('frequencyAnalysis');
+            frequencyContainer.innerHTML = '';
+            if (analysis.frequency.length === 0) {
+                frequencyContainer.innerHTML = '<p class="text-gray-500 italic">无字符频率数据</p>';
+            } else {
+                analysis.frequency.forEach(([char, count]) => {
+                    const percent = ((count / analysis.length) * 100).toFixed(1);
+                    const item = document.createElement('div');
+                    item.className = 'flex justify-between items-center';
+                    item.innerHTML = `
+                        <span class="flex items-center">
+                            <span class="w-6 inline-block text-center mr-2">${char === ' ' ? '␣' : char}</span>
+                            字符
+                        </span>
+                        <span class=

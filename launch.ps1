@@ -1,0 +1,1 @@
+Start-Process "g:\随机生成\home.html"

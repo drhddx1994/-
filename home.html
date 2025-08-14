@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>随机字符串工具集</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        // 检查用户主题偏好
+        const isDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#8B5CF6',
+                        dark: {
+                            bg: '#1E293B',
+                            card: '#334155',
+                            text: '#F8FAFC'
+                        },
+                        light: {
+                            bg: '#F8FAFC',
+                            card: '#FFFFFF',
+                            text: '#1E293B'
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                        'card-hover': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+            .transition-theme {
+                transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+            }
+        }
+    </style>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease;
+        }
+
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .animate-delay-100 { animation-delay: 0.1s; }
+        .animate-delay-200 { animation-delay: 0.2s; }
+        .animate-delay-300 { animation-delay: 0.3s; }
+    </style>
+</head>
+<body class="bg-light-bg text-light-text min-h-screen font-inter transition-theme" id="appBody">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <header class="text-center mb-12 animate-fadeIn">
+            <h1 class="text-[clamp(2.5rem,8vw,4rem)] font-bold mb-4 bg-gradient-to-r from-primary to-accent text-gradient">随机字符串工具集</h1>
+            <p class="text-gray-600 text-xl max-w-3xl mx-auto">强大的随机字符串生成与管理工具，满足您的各种安全需求</p>
+        </header>
+
+        <main class="mb-16">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+                <div class="feature-card bg-light-card rounded-2xl p-8 shadow-card hover:shadow-card-hover transition-all duration-300 animate-fadeIn animate-delay-100 transition-theme">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-key text-2xl text-primary"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-3">随机字符串生成器</h2>
+                    <p class="text-gray-600 mb-6">生成包含数字、字母和符号的随机字符串，可自定义长度、数量和字符类型。</p>
+                    <a href="index.html" class="inline-block bg-primary hover:bg-primary/90 text-white py-3 px-6 rounded-xl font-semibold transition flex items-center">
+                        开始使用 <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+
+                <div class="feature-card bg-light-card rounded-2xl p-8 shadow-card hover:shadow-card-hover transition-all duration-300 animate-fadeIn animate-delay-200 transition-theme">
+                    <div class="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-check-square-o text-2xl text-secondary"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-3">字符串测试工具</h2>
+                    <p class="text-gray-600 mb-6">测试生成的随机字符串强度，分析字符分布和随机性，确保符合安全要求。</p>
+                    <a href="test.html" class="inline-block bg-secondary hover:bg-secondary/90 text-white py-3 px-6 rounded-xl font-semibold transition flex items-center">
+                        开始测试 <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-light-card rounded-2xl p-8 shadow-card transition-theme animate-fadeIn animate-delay-300">
+                <h2 class="text-2xl font-bold mb-6 text-center">功能特点</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="flex items-start">
+                        <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <i class="fa fa-sliders text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-1">高度自定义</h3>
+                            <p class="text-gray-600">自定义长度、数量和字符类型，满足各种需求</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <div class="w-10 h-10 bg-secondary/10 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <i class="fa fa-shield text-secondary"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-1">安全分析</h3>
+                            <p class="text-gray-600">密码强度评分和安全建议，提升密码安全性</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <div class="w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <i class="fa fa-history text-accent"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-1">历史记录</h3>
+                            <p class="text-gray-600">保存生成记录，方便后续查看和使用</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <i class="fa fa-moon-o text-purple-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-1">主题切换</h3>
+                            <p class="text-gray-600">支持浅色和深色模式，适应不同使用环境</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="text-center text-gray-500 text-sm py-8 border-t transition-theme">
+            <p>随机字符串工具集 &copy; 2023 | 安全、可靠的随机字符串生成解决方案</p>
+        </footer>
+    </div>
+
+    <script>
+        // 主题切换功能
+        const themeToggle = document.createElement('button');
+        themeToggle.id = 'themeToggle';
+        themeToggle.className = 'fixed bottom-6 right-6 w-12 h-12 rounded-full bg-primary text-white shadow-lg flex items-center justify-center z-50 transition-all hover:scale-110';
+        themeToggle.innerHTML = '<i class="fa fa-moon-o"></i>';
+        document.body.appendChild(themeToggle);
+
+        // 检查本地存储的主题偏好
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && isDarkMode)) {
+            document.documentElement.classList.add('dark');
+            document.getElementById('appBody').classList.remove('bg-light-bg', 'text-light-text');
+            document.getElementById('appBody').classList.add('bg-dark-bg', 'text-dark-text');
+            document.querySelectorAll('.bg-light-card').forEach(el => {
+                el.classList.remove('bg-light-card');
+                el.classList.add('bg-dark-card');
+            });
+            themeToggle.innerHTML = '<i class="fa fa-sun-o"></i>';
+        }
+
+        // 主题切换事件
+        themeToggle.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                // 切换到浅色模式
+                document.documentElement.classList.remove('dark');
+                document.getElementById('appBody').classList.remove('bg-dark-bg', 'text-dark-text');
+                document.getElementById('appBody').classList.add('bg-light-bg', 'text-light-text');
+                document.querySelectorAll('.bg-dark-card').forEach(el => {
+                    el.classList.remove('bg-dark-card');
+                    el.classList.add('bg-light-card');
+                });
+                themeToggle.innerHTML = '<i class="fa fa-moon-o"></i>';
+                localStorage.setItem('theme', 'light');
+            } else {
+                // 切换到深色模式
+                document.documentElement.classList.add('dark');
+                document.getElementById('appBody').classList.remove('bg-light-bg', 'text-light-text');
+                document.getElementById('appBody').classList.add('bg-dark-bg', 'text-dark-text');
+                document.querySelectorAll('.bg-light-card').forEach(el => {
+                    el.classList.remove('bg-light-card');
+                    el.classList.add('bg-dark-card');
+                });
+                themeToggle.innerHTML = '<i class="fa fa-sun-o"></i>';
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+    </script>
+</body>
+</html>
